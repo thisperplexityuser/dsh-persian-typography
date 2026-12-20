@@ -6,6 +6,10 @@
 
 Direction application is now idempotent. Version 1.0.0 called `setAttribute('dir', ...)` on the To-dos header and on every `li` on every re-scan, even when the value was unchanged. While assistant text streamed, the mutation observer scheduled a scan every frame and rewrote those attributes continuously (measured 369 attribute mutations in 180 frames on a To-dos fixture, 41 per element), invalidating style and making the To-dos panel jitter. The runtime now compares the current `dir` attribute and direction class before writing, so steady-state scans produce zero DOM writes.
 
+## Version 1.0.2 fix
+
+The expanded To-dos list could oscillate because of scrollbar feedback, not DOM writes. Its host CSS is `overflow-y: auto` with `overflow-x` computed to `auto`. RTL list items move the in-progress `StateDot` spinner to the right edge; the rotating spinner box protrudes 1-2 px past the list's right edge depending on rotation angle. That toggles a horizontal scrollbar, which changes the list's client height, which in turn resizes the vertical scrollbar; with fewer than 7 items the panel height itself alternates by 5 px. Reproduced in Edge with real 5 px scrollbars: 3 distinct layouts across 60 frames, e.g. `listH 104` with no horizontal bar versus `listH 109` with the bar. The injected stylesheet now forces `overflow-x: hidden !important` on `[data-testid="todo-panel"] ul`; rows already ellipsize with `white-space: nowrap`, so no horizontal scrolling is needed. After the fix the fixture keeps a single stable layout.
+
 ## Covered surfaces
 
 | Surface | DOM hook | What is changed |
@@ -65,5 +69,5 @@ Set-Location 'D:\DSH\workstation-1\plugins\dsh-persian-typography'
 - Direction is applied to text blocks; the Memory plugin's hard-coded left padding, left borders and horizontal flex geometry are not mirrored in this version. Persian text is right-aligned inside its block, while the surrounding card chrome remains left-anchored.
 - Native Electron menus, tray labels and dialogs are outside the DOM and are not affected.
 - The Server/Remote window is a separate renderer that loads the remote origin; install the bundle on that Host to style it.
-- The plugin has no in-app settings button in version 1.0.1. Enable/disable it from **Plugins**; unloading restores original `dir` attributes and removes injected font/style resources.
+- The plugin has no in-app settings button in version 1.0.2. Enable/disable it from **Plugins**; unloading restores original `dir` attributes and removes injected font/style resources.
 - Only Arabic-script and Latin-script letters contribute to the score; other scripts and all technical tokens are neutral.

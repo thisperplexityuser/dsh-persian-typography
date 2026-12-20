@@ -75,6 +75,16 @@ function buildCss() {
   text-align: start !important;
   unicode-bidi: isolate !important;
 }
+/* The host To-dos list is overflow-y:auto with overflow-x left visible (computed
+   to auto). RTL items move the animated in-progress spinner to the right edge,
+   where the rotating spinner box protrudes a few pixels past the list and
+   toggles a horizontal scrollbar. That scrollbar changes the list height and
+   feeds back into the vertical scrollbar, making the expanded panel oscillate.
+   List rows already ellipsize their content, so horizontal scrolling is never
+   needed here. */
+[data-testid="todo-panel"] ul {
+  overflow-x: hidden !important;
+}
 `;
 }
 

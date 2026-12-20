@@ -2,7 +2,7 @@
 
 Iran Yekan fonts (weights 100, 300, 400, 500, 700, 800, 900, 950) plus weighted RTL/LTR direction for DeepSeek Harness `0.3.0-rc.4`.
 
-Version `1.0.1` fixes the To-dos panel jitter introduced by redundant `dir` attribute writes during re-scans.
+Version `1.0.2` fixes the expanded To-dos panel oscillation caused by the rotating in-progress spinner toggling a horizontal scrollbar in RTL list rows (`1.0.1` had made direction writes idempotent).
 
 ## What it covers
 

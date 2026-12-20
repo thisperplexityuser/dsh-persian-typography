@@ -106,6 +106,9 @@ test('todo panel and ongoing goal bar are covered', () => {
   runtime.start();
 
   assert.equal(document.getElementById('todo').classList.contains('dsh-pt-font'), true);
+  const injectedCss = document.getElementById('dsh-pt-style').textContent;
+  assert.ok(injectedCss.includes('[data-testid="todo-panel"] ul'));
+  assert.ok(injectedCss.includes('overflow-x: hidden !important'));
   assert.equal(document.getElementById('todo-head').classList.contains('dsh-pt-dir-ltr'), true);
   assert.equal(document.getElementById('todo-rtl').classList.contains('dsh-pt-dir-rtl'), true);
   assert.equal(document.getElementById('todo-ltr').classList.contains('dsh-pt-dir-ltr'), true);
