@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Persian typography",
+    "description": "Applies Iran Yekan font weights and weighted RTL/LTR text direction in the main session, Memory views, Snitch reports, composer dock cards, and the ongoing goal bar.",
+    "detail": "docs/DETAIL.md"
+  }
+}
