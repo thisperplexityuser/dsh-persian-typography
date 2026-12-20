@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-persian-typography",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Iran Yekan typography and weighted Persian/English text direction for DeepSeek Harness surfaces.",
   "private": true,
   "type": "module",

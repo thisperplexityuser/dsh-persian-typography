@@ -2,6 +2,10 @@
 
 `@local/dsh-persian-typography` is a client-only DSH bundle that applies the eight static **Iran Yekan** font weights (`100, 300, 400, 500, 700, 800, 900, 950`) and a transparency-first **weighted RTL/LTR direction classifier** to the text surfaces of DeepSeek Harness.
 
+## Version 1.0.1 fix
+
+Direction application is now idempotent. Version 1.0.0 called `setAttribute('dir', ...)` on the To-dos header and on every `li` on every re-scan, even when the value was unchanged. While assistant text streamed, the mutation observer scheduled a scan every frame and rewrote those attributes continuously (measured 369 attribute mutations in 180 frames on a To-dos fixture, 41 per element), invalidating style and making the To-dos panel jitter. The runtime now compares the current `dir` attribute and direction class before writing, so steady-state scans produce zero DOM writes.
+
 ## Covered surfaces
 
 | Surface | DOM hook | What is changed |
@@ -61,5 +65,5 @@ Set-Location 'D:\DSH\workstation-1\plugins\dsh-persian-typography'
 - Direction is applied to text blocks; the Memory plugin's hard-coded left padding, left borders and horizontal flex geometry are not mirrored in this version. Persian text is right-aligned inside its block, while the surrounding card chrome remains left-anchored.
 - Native Electron menus, tray labels and dialogs are outside the DOM and are not affected.
 - The Server/Remote window is a separate renderer that loads the remote origin; install the bundle on that Host to style it.
-- The plugin has no in-app settings button in version 1.0.0. Enable/disable it from **Plugins**; unloading restores original `dir` attributes and removes injected font/style resources.
+- The plugin has no in-app settings button in version 1.0.1. Enable/disable it from **Plugins**; unloading restores original `dir` attributes and removes injected font/style resources.
 - Only Arabic-script and Latin-script letters contribute to the score; other scripts and all technical tokens are neutral.

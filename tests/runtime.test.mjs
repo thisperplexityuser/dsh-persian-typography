@@ -201,3 +201,38 @@ test('stop restores original dir attributes and removes injected style and fonts
   assert.equal(deletedFonts.length, 8);
   assert.equal(runtime.getState().managedDirections, 0);
 });
+
+test('repeated scans do not rewrite unchanged dir attributes or classes', () => {
+  const { window, document } = makeDom(`
+    <section data-testid="todo-panel" id="todo">
+      <div>
+        <button id="todo-head"><span>To-dos</span><span>1 done · 2 pending</span></button>
+        <ul><li id="todo-item"><span>نصب کتابخانه</span></li></ul>
+      </div>
+    </section>
+    <div class="TG6RcG_markdown"><p id="para">سلام دنیا</p></div>
+  `);
+  const runtime = createRuntime(document, window);
+  runtime.start();
+  const targets = ['todo-head', 'todo-item', 'para'].map((id) => document.getElementById(id));
+  let writes = 0;
+  for (const element of targets) {
+    const originalSet = element.setAttribute.bind(element);
+    const originalRemove = element.removeAttribute.bind(element);
+    element.setAttribute = (...args) => { writes += 1; return originalSet(...args); };
+    element.removeAttribute = (...args) => { writes += 1; return originalRemove(...args); };
+  }
+  for (let i = 0; i < 25; i += 1) runtime.scan();
+  assert.equal(writes, 0);
+  assert.equal(targets[0].getAttribute('dir'), 'ltr');
+  assert.equal(targets[1].getAttribute('dir'), 'rtl');
+  assert.equal(targets[2].getAttribute('dir'), 'rtl');
+
+  // A real direction change still writes exactly one dir attribute.
+  targets[1].textContent = 'npm install dependencies';
+  runtime.scan();
+  assert.equal(targets[1].getAttribute('dir'), 'ltr');
+  assert.equal(targets[1].classList.contains('dsh-pt-dir-ltr'), true);
+  assert.equal(targets[1].classList.contains('dsh-pt-dir-rtl'), false);
+  runtime.stop();
+});

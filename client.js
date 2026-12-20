@@ -340,9 +340,18 @@ function createRuntime(documentRef, windowRef) {
     const original = dirStates.get(element);
     if (!original) return;
     try {
-      element.classList.remove(DIR_RTL_CLASS, DIR_LTR_CLASS);
-      if (original.hadDir) element.setAttribute('dir', original.dir == null ? '' : original.dir);
-      else if (typeof element.removeAttribute === 'function') element.removeAttribute('dir');
+      if (element.classList) {
+        if (element.classList.contains(DIR_RTL_CLASS)) element.classList.remove(DIR_RTL_CLASS);
+        if (element.classList.contains(DIR_LTR_CLASS)) element.classList.remove(DIR_LTR_CLASS);
+      }
+      if (original.hadDir) {
+        const restored = original.dir == null ? '' : original.dir;
+        if (typeof element.getAttribute !== 'function' || element.getAttribute('dir') !== restored) {
+          element.setAttribute('dir', restored);
+        }
+      } else if (typeof element.getAttribute === 'function' && element.getAttribute('dir') !== null) {
+        if (typeof element.removeAttribute === 'function') element.removeAttribute('dir');
+      }
     } catch {}
     dirStates.delete(element);
   }
@@ -361,9 +370,20 @@ function createRuntime(documentRef, windowRef) {
       };
       dirStates.set(element, original);
     }
-    if (typeof element.setAttribute === 'function') element.setAttribute('dir', direction);
-    element.classList.toggle(DIR_RTL_CLASS, direction === 'rtl');
-    element.classList.toggle(DIR_LTR_CLASS, direction === 'ltr');
+    // Idempotent DOM writes: schedules re-scan while assistant text streams.
+    // Rewriting an unchanged dir attribute still emits an attribute mutation and
+    // invalidates style on every frame, which made the To-dos panel jitter.
+    const currentDir = typeof element.getAttribute === 'function' ? element.getAttribute('dir') : null;
+    if (currentDir !== direction && typeof element.setAttribute === 'function') {
+      element.setAttribute('dir', direction);
+    }
+    if (direction === 'rtl') {
+      if (!element.classList.contains(DIR_RTL_CLASS)) element.classList.add(DIR_RTL_CLASS);
+      if (element.classList.contains(DIR_LTR_CLASS)) element.classList.remove(DIR_LTR_CLASS);
+    } else {
+      if (!element.classList.contains(DIR_LTR_CLASS)) element.classList.add(DIR_LTR_CLASS);
+      if (element.classList.contains(DIR_RTL_CLASS)) element.classList.remove(DIR_RTL_CLASS);
+    }
   }
 
   function applyTextDirection(element, text, options) {
@@ -621,9 +641,18 @@ function createRuntime(documentRef, windowRef) {
     for (const element of Array.from(dirStates.keys())) {
       const original = dirStates.get(element);
       try {
-        element.classList.remove(DIR_RTL_CLASS, DIR_LTR_CLASS);
-        if (original.hadDir) element.setAttribute('dir', original.dir == null ? '' : original.dir);
-        else if (typeof element.removeAttribute === 'function') element.removeAttribute('dir');
+        if (element.classList) {
+          if (element.classList.contains(DIR_RTL_CLASS)) element.classList.remove(DIR_RTL_CLASS);
+          if (element.classList.contains(DIR_LTR_CLASS)) element.classList.remove(DIR_LTR_CLASS);
+        }
+        if (original.hadDir) {
+          const restored = original.dir == null ? '' : original.dir;
+          if (typeof element.getAttribute !== 'function' || element.getAttribute('dir') !== restored) {
+            element.setAttribute('dir', restored);
+          }
+        } else if (typeof element.getAttribute === 'function' && element.getAttribute('dir') !== null) {
+          if (typeof element.removeAttribute === 'function') element.removeAttribute('dir');
+        }
       } catch {}
     }
     dirStates.clear();
